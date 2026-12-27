@@ -10,6 +10,7 @@ try {
   p.on("pageerror", console.error);
   await p.goto(process.env.URL || "http://localhost:3000");
   await p.waitForSelector(".hero");
+  await p.locator(".hero img").evaluate((img) => img.decode());
   await p.getByText("3 días de racha").waitFor();
   await p.evaluate(() => document.fonts.ready);
   for (const width of [1440, 390]) {

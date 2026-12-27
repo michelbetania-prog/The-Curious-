@@ -180,7 +180,7 @@ export default function Page() {
   );
   const hero = (
     <section className="hero">
-      <img src="/star.svg" alt="" />
+      <img src="/personaje.webp" alt="Personaje de The Curious con lupa dorada" />
       <div className="copy">
         <b className="tag">
           <Map size={16} /> RUTA RECOMENDADA
@@ -392,7 +392,7 @@ export default function Page() {
         </header>
         {page === "Presentación" ? (
           <section className="hero">
-            <img src="/star.svg" alt="" />
+            <img src="/personaje.webp" alt="Personaje de The Curious con lupa dorada" />
             <div className="copy">
               <h1>Aprende. Aplica. Crece.</h1>
               <p>
