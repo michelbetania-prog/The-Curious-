@@ -32,6 +32,8 @@ import {
   Compass,
   Medal,
 } from "lucide-react";
+import { Course, Reviews } from "./course";
+import { program } from "./program";
 import { browserDemo } from "./demo";
 import { fields, routeTitle } from "./content";
 import { Admin, Library, Form, questions } from "./parts";
@@ -43,6 +45,8 @@ const nav = [
   "Logros",
   "Academias",
   "Administración",
+  "Curso 2027",
+  "Mi proyecto 2027",
 ];
 const icons = [
   House,
@@ -52,6 +56,8 @@ const icons = [
   Trophy,
   Compass,
   Settings,
+  Flag,
+  FileText,
 ];
 const date = (today: string, i: number) =>
   new Date(Date.parse(today) + 86400000 * i).toISOString().slice(0, 10);
@@ -158,7 +164,14 @@ export default function Page() {
         )}
       </main>
     );
-  const { name, demo, profile, business, done, today, courses, admin } = d;
+  const { name, demo, profile, business, today, courses, admin } = d;
+  const done = [
+    ...d.done,
+    ...d.project.dates.map((date: string, j: number) => ({
+      date,
+      lid: -j - 1,
+    })),
+  ];
   const ls: any[] = d.lessons.filter((x: any) => x.cid === cid);
   const completed = (x: any) => done.some((v: any) => v.lid === x.id);
   const count = ls.filter(completed).length,
@@ -178,7 +191,10 @@ export default function Page() {
     .filter((x: any) => x.date === today)
     .reduce(
       (a: number, b: any) =>
-        a + (d.lessons.find((l: any) => l.id === b.lid)?.minutes || 0),
+        a +
+        (b.lid < 0
+          ? 10
+          : d.lessons.find((l: any) => l.id === b.lid)?.minutes || 0),
       0,
     );
   const goal = parseInt(profile[5]) || 10;
@@ -540,10 +556,23 @@ export default function Page() {
         )}
       </main>
     );
+  const entry = (
+    <button className="panel row official" onClick={() => jump("Curso 2027")}>
+      <span className="tile c1">
+        <Flag />
+      </span>
+      <span className="grow">
+        <small>CURSO OFICIAL · {d.project.dates.length}/30 DÍAS</small>
+        <strong>{d.config?.title || program.title}</strong>
+      </span>
+      <ArrowRight />
+    </button>
+  );
   let content = (
     <div className="grid">
       <div>
         {hero}
+        {entry}
         {rows(false)}
         <button className="link" onClick={() => jump("Academias")}>
           Explorar academias <ArrowRight />
@@ -689,7 +718,17 @@ export default function Page() {
       </section>
     );
   if (page === "Biblioteca") content = <Library />;
-  if (page === "Administración" && admin) content = <Admin d={d} api={api} />;
+  if (page === "Administración" && admin)
+    content = (
+      <>
+        <Reviews d={d} api={api} busy={busy} />
+        <Admin d={d} api={api} />
+      </>
+    );
+  if (["Curso 2027", "Mi proyecto 2027"].includes(page))
+    content = (
+      <Course key={page} d={d} page={page} busy={busy} api={api} jump={jump} />
+    );
   if (page === "Logros")
     content = (
       <div className="grid">
@@ -720,6 +759,7 @@ export default function Page() {
   if (page === "Academias")
     content = (
       <div className="bounded">
+        {entry}
         {courses.map((c: any) => (
           <button
             className="panel row"

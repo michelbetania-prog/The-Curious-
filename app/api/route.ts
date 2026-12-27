@@ -1,3 +1,4 @@
+import { academy } from "./academy";
 import { mkdir, writeFile, readFile } from "node:fs/promises";
 import { join } from "node:path";
 const media = process.env.MEDIA_DIR || "media";
@@ -81,7 +82,7 @@ export async function POST(r: NextRequest) {
   try {
     init();
     const raw = await r.text();
-    if (raw.length > 60000) return fail("Contenido demasiado largo");
+    if (raw.length > 5700000) return fail("Contenido demasiado largo");
     const p = JSON.parse(raw),
       action = p.action;
     let token = r.cookies.get("session")?.value || "",
@@ -169,6 +170,20 @@ export async function POST(r: NextRequest) {
     }
     const admin = uid === process.env.ADMIN_ID,
       demo = uid.startsWith("demo-");
+    if (raw.length > 60000 && action !== "send27" && action !== "logo27")
+      return fail("Datos demasiado largos");
+    if (["issue27", "edit27", "grade27"].includes(action) && !admin)
+      return fail("Acceso restringido", 403);
+    let school;
+    try {
+      school = academy(db, uid, admin, demo, p, day());
+    } catch (e) {
+      return fail(
+        e instanceof Error && !e.message.includes("SQL")
+          ? e.message
+          : "Revisa la actividad",
+      );
+    }
     if (action === "save") {
       if (!admin) return fail("Acceso restringido", 403);
       const x = p.item;
@@ -290,6 +305,7 @@ export async function POST(r: NextRequest) {
         : { ...x, correct: undefined };
     });
     const res = NextResponse.json({
+      ...school,
       name: u.name,
       demo,
       profile,
@@ -335,6 +351,24 @@ export async function GET(r: NextRequest) {
   init();
   const uid = session(r),
     file = r.nextUrl.searchParams.get("file") || "";
+  const proof = r.nextUrl.searchParams.get("proof");
+  if (proof && uid) {
+    const item = one(
+      "SELECT * FROM proofs WHERE id=? AND (uid=? OR ?=1)",
+      proof,
+      uid,
+      Number(uid === process.env.ADMIN_ID),
+    );
+    if (!item) return new Response(null, { status: 403 });
+    return new Response(item.bytes, {
+      headers: {
+        "Cache-Control": "private,no-store",
+        "Content-Type": "application/octet-stream",
+        "Content-Disposition": "attachment; filename=evidencia." + item.ext,
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
+  }
   if (!uid || !/^[-0-9a-f]{36}\.(pdf|mp4)$/.test(file))
     return new Response(null, { status: 403 });
   const url = "/api?file=" + file;
@@ -346,6 +380,9 @@ export async function GET(r: NextRequest) {
   );
   if (
     uid !== process.env.ADMIN_ID &&
+    !JSON.parse(
+      one("SELECT data FROM curriculum")?.data || "null",
+    )?.lessons.some((x: any) => x.video === url || x.pdf === url) &&
     !list.some((l) => {
       const x = JSON.parse(l.data);
       return (

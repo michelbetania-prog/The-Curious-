@@ -1,6 +1,8 @@
+import { fresh, practice } from "./progress";
 import { seed, routeTitle } from "./content";
 const key = "curious.demo.v1";
 type Progress = {
+  project?: any;
   profile: string[];
   business: string[];
   done: { lid: number; date: string }[];
@@ -28,6 +30,19 @@ export function browserDemo(
     business: [],
     done: [1, 2, 3].map((lid) => ({ lid, date: day(4 - lid) })),
   };
+  progress.project ??= fresh();
+  if (action === "logo27") {
+    progress.project.logo = (p as any).logo;
+    action = "";
+  }
+  if (action === "practice27") {
+    try {
+      practice(progress.project, p, day());
+    } catch {
+      return { error: "Completa los tres pasos y escribe tu resultado." };
+    }
+    action = "";
+  }
   const { done } = progress;
   const completed = (id: number) => done.some((d) => d.lid === id);
   if (action === "profile") {

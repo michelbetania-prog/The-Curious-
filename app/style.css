@@ -762,3 +762,123 @@ textarea {
     margin-bottom: 12px;
   }
 }
+.official {
+  margin-top: 18px;
+  border-color: #d9ccff;
+  background: linear-gradient(105deg, #fff, #f5f1ff);
+}
+.school {
+  overflow-wrap: anywhere;
+}
+.school > div {
+  min-width: 0;
+}
+.school summary {
+  cursor: pointer;
+  font-weight: 850;
+  color: #5631be;
+  line-height: 1.55;
+}
+.school summary svg {
+  vertical-align: middle;
+}
+.school details[open] > summary {
+  margin-bottom: 16px;
+}
+.school .link,
+.school details details,
+.school article,
+.school form {
+  margin: 16px 0;
+}
+.school .row {
+  margin: 10px 0;
+  padding: 12px;
+}
+.school .row:disabled {
+  color: #746f83;
+}
+.school .tile {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+}
+.school input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  accent-color: var(--p);
+}
+.school .task {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-weight: 650;
+  line-height: 1.55;
+}
+.school blockquote {
+  margin: 18px 0;
+  padding: 18px;
+  background: #f4efff;
+  border-radius: 15px;
+}
+.school textarea {
+  min-height: 135px;
+}
+.school article p {
+  white-space: pre-wrap;
+}
+.school .panel p {
+  font-size: 15px;
+}
+.school .lesson p {
+  font-size: 17px;
+}
+.school article {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.school button:disabled {
+  opacity: 0.74;
+}
+.school .panel .win {
+  animation: pop 0.4s;
+}
+.school select {
+  max-width: 100%;
+}
+@media (max-width: 600px) {
+  .school .panel {
+    padding: 16px;
+  }
+  .school .row {
+    padding: 10px;
+  }
+  .school .hero h1 {
+    font-size: 24px;
+  }
+  .school .hero small {
+    font-size: 10px;
+  }
+}
+.school .row small {
+  display: block;
+  margin-bottom: 5px;
+}
+.school .row strong {
+  display: block;
+  line-height: 1.35;
+}
+.school .row:disabled {
+  opacity: 1;
+  color: #696579;
+}
+.school .row:disabled .tile {
+  background: #f2f0f8;
+  color: #747184;
+}
+.school .brand-preview {
+  max-width: 100%;
+  max-height: 130px;
+  object-fit: contain;
+}
