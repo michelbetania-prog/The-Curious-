@@ -55,8 +55,8 @@ export function Marking({ m, k }: { m: any; k: number }) {
       </p>
       <p>
         Las seis misiones suman 100 puntos. Para obtener el certificado
-        necesitas 70 o más, las seis aprobaciones y las 30 prácticas. Los 50
-        puntos de experiencia por práctica solo indican avance.
+        necesitas 70 o más, las seis aprobaciones y las 30 prácticas. Los puntos
+        de experiencia por práctica solo indican avance.
       </p>
     </div>
   );

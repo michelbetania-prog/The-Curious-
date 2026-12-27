@@ -19,7 +19,7 @@ try {
   await page.getByText("Guardar y completar").click();
   await page.waitForSelector(".win");
   await page.reload();
-  await page.getByText("1 de 30 días · 50 XP").waitFor();
+  await page.getByText("1 de 30 días").waitFor();
   await page.goto(process.env.URL + "/#Mi%20proyecto%202027");
   assert(
     (await page.locator("textarea").first().inputValue()).includes(

@@ -167,6 +167,99 @@ try {
   await page.getByText("Logo guardado").waitFor();
   await download("Exportar plan PDF", "plan.pdf");
   await download("Descargar certificado", "cert.pdf");
+  const manage = (kind, item) => post(admin, "manageXP", { kind, item });
+  const account = await post(student);
+  assert.equal(account.game.xp, 2300);
+  assert.equal(account.game.current.name, "Estratega");
+  assert.equal(account.game.counts.approval, 6);
+  assert.equal(account.game.counts.course, 1);
+  assert.equal(account.game.counts.module, 6);
+  assert.equal(account.game.earned.length, 4);
+  assert.equal(account.game.rewards.length, 0);
+  await post(other, "manageXP", { kind: "rates" }, 403);
+  const item = {
+    name: "Material de prueba",
+    type: "Plantilla exclusiva",
+    level: "2",
+    content: "Contenido privado 742",
+    published: false,
+  };
+  const config = (await manage("rewards", item)).game.management.config;
+  const key = config.rewards[0].id;
+  await post(student, "getBenefit", { id: key }, 403);
+  await manage("rewards", { ...item, id: key, published: true });
+  await post(other, "getBenefit", { id: key }, 403);
+  assert(!JSON.stringify(await post(other)).includes(item.content));
+  const opened = await post(student, "getBenefit", { id: key });
+  assert.equal(opened.game.benefit, item.content);
+  assert.equal(opened.game.xp, 2300);
+  const correction = {
+    uid,
+    key: randomUUID(),
+    reason: "Prueba de ajuste",
+    amount: -50,
+  };
+  await manage("adjust", correction);
+  await manage("adjust", correction);
+  assert.equal((await post(student)).game.xp, 2250);
+  const first = JSON.parse(
+    db.prepare("select data from lessons where id=1").get().data,
+  );
+  const quiz = { id: 1, answer: first.correct, note: "Prueba" };
+  await post(other, "check", { ...quiz, answer: 1 - first.correct });
+  assert.equal((await post(other)).game.xp, 0);
+  for (let i = 0; i < 2; i++)
+    assert.equal((await post(other, "check", quiz)).game.xp, 20);
+  for (let i = 0; i < 2; i++)
+    assert.equal((await post(other, "complete", quiz)).game.xp, 60);
+  await manage("rates", { ...config.rates, lesson: 15 });
+  assert.equal(
+    (await post(other, "practice27", { i: 0, checked: 3, text: "Trabajo" }))
+      .game.xp,
+    105,
+  );
+  await manage("badges", { name: "Prueba", metric: "quiz", goal: 1, icon: 2 });
+  assert.equal((await post(other)).game.earned.length, 2);
+  await manage("levels", { name: "Nivel de prueba", min: 100, icon: 4 });
+  assert.equal((await post(other)).game.current.name, "Nivel de prueba");
+  await page.goto(url + "/#Mi%20perfil");
+  await page.reload();
+  await page.waitForSelector(".badges");
+  for (const width of [390, 1360]) {
+    await page.setViewportSize({ width, height: 900 });
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await page.screenshot({ path: dir + "/xp-" + width + ".png" });
+  }
+  const oldId = randomUUID();
+  db.prepare("insert into users(id,email,name,password) values(?,?,?,?)").run(
+    oldId,
+    "streak@example.org",
+    "Test",
+    scryptSync(password, oldId, 64),
+  );
+  const days = Array.from({ length: 30 }, (_, i) =>
+    new Date(Date.now() - 14400000 - (29 - i) * 86400000)
+      .toISOString()
+      .slice(0, 10),
+  );
+  db.prepare("insert into projects values(?,?)").run(
+    oldId,
+    JSON.stringify({ dates: days, history: [], notes: {} }),
+  );
+  const old = await browser.newContext();
+  const backfill = await post(old, "login", {
+    email: "streak@example.org",
+    password,
+  });
+  assert.equal(backfill.game.streak, 30);
+  assert.equal(backfill.game.counts.week, 4);
+  assert.equal(backfill.game.celebrate, true);
+  assert.equal((await post(old)).game.celebrate, false);
+  assert.equal((await post(old)).game.xp, 2250);
   console.log("OK", dir);
 } finally {
   await browser?.close();

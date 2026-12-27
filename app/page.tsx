@@ -32,6 +32,7 @@ import {
   Compass,
   Medal,
 } from "lucide-react";
+import { GameAdmin, Rank, Profile } from "./achievements";
 import { Catalog } from "./catalog";
 import { Course, Reviews } from "./course";
 import { program } from "./program";
@@ -43,11 +44,12 @@ const nav = [
   "Mi ruta",
   "Mi negocio",
   "Recursos y herramientas",
-  "Logros",
+  "Mi perfil",
   "Academias",
   "Administración",
   "Biblioteca de cursos",
   "Mi proyecto 2027",
+  "Recompensas",
 ];
 const icons = [
   House,
@@ -59,10 +61,12 @@ const icons = [
   Settings,
   BookOpen,
   FileText,
+  Gift,
 ];
 const date = (today: string, i: number) =>
   new Date(Date.parse(today) + 86400000 * i).toISOString().slice(0, 10);
 export default function Page() {
+  const [party, show] = state("");
   const [direct, begin] = state(false);
   const [d, set] = state<any>(),
     [page, go] = state("Inicio"),
@@ -109,6 +113,8 @@ export default function Page() {
         err(v.error);
         return;
       }
+      if (v.game?.celebrate) show(v.game.current.name);
+      else if (v.demo) show("");
       set(v);
       return v;
     } catch {
@@ -182,13 +188,17 @@ export default function Page() {
     next = ls.find((x) => !completed(x)),
     current = ls.find((x) => x.id === id);
   const title = courses.find((x: any) => x.id === cid)?.title || routeTitle;
-  const xp = done.length * 50,
-    level = Math.floor(xp / 250) + 1,
+  const xp = d.game?.xp,
+    level = d.game?.current.name,
     percent = Math.round((100 * count) / (ls.length || 1));
   const active = (i: number) =>
-    done.some((x: any) => x.date === date(today, i));
+    d.game
+      ? d.game.rows.some((x: any) =>
+          ["quiz", "lesson", "practice"].includes(x.kind) && x.day === date(today, i))
+      : done.some((x: any) => x.date === date(today, i));
   let streak = 0;
   while (active((active(0) ? 0 : -1) - streak)) streak++;
+  if (d.game) streak = d.game.streak;
   const offset = (new Date(today).getUTCDay() + 6) % 7;
   const weekly = done.filter((x: any) => x.date >= date(today, -offset)).length;
   const minutes = done
@@ -292,7 +302,13 @@ export default function Page() {
                 <span className="meta">
                   <Clock3 size={14} />
                   {x.minutes} min　
-                  <Zap size={15} color="#ed9e17" fill="#ffc943" /> 50 XP
+                  <Zap size={15} color="#ed9e17" fill="#ffc943" />{" "}
+                  {d.game
+                    ? d.game.rates.lesson +
+                      d.game.rates.practice +
+                      d.game.rates.quiz +
+                      " XP posibles"
+                    : "Práctica"}
                 </span>
               </span>
               {completed(x) ? (
@@ -316,10 +332,11 @@ export default function Page() {
       <section className="panel">
         <div className="between">
           <h2>Mi progreso</h2>
-          <button aria-label="Ver logros" onClick={() => jump("Logros")}>
+          <button aria-label="Ver logros" onClick={() => jump("Mi perfil")}>
             <ChevronRight size={21} />
           </button>
         </div>
+        {d.game && <Rank g={d.game} />}
         <div className="line">
           <span className="fire">
             <Flame size={29} fill="#ff782f" color="#ff782f" />
@@ -392,7 +409,7 @@ export default function Page() {
         <h3>{weekly >= 5 ? "¡Reto cumplido!" : "Completa 5 lecciones"}</h3>
         <span>{Math.min(5, weekly)} de 5 lecciones</span>
         {bar(weekly * 20)}
-        <button className="link" onClick={() => jump("Logros")}>
+        <button className="link" onClick={() => jump("Mi perfil")}>
           Ver retos <ArrowRight size={16} />
         </button>
       </section>
@@ -703,7 +720,9 @@ export default function Page() {
               <Trophy size={75} color="#ed9c15" />
               <h2>¡Lección completada!</h2>
               <p>
-                {xp} XP acumulados · Nivel {level}
+                {d.game
+                  ? xp + " XP acumulados · " + level
+                  : "Práctica completada en la demo"}
               </p>
               {primary("Volver a mi ruta", () => jump("Mi ruta"))}
             </div>
@@ -746,6 +765,7 @@ export default function Page() {
   if (page === "Administración" && admin)
     content = (
       <>
+        <GameAdmin g={d.game} api={api} busy={busy} />
         <Reviews d={d} api={api} busy={busy} />
         <Admin d={d} api={api} />
       </>
@@ -762,32 +782,9 @@ export default function Page() {
         jump={jump}
       />
     );
-  if (page === "Logros")
+  if (["Logros", "Mi perfil", "Recompensas"].includes(page))
     content = (
-      <div className="grid">
-        <section className="panel">
-          <h2>
-            Nivel {level} · {xp} XP
-          </h2>
-          {bar((xp % 250) / 2.5)}
-          <p>{250 - (xp % 250)} XP para subir de nivel</p>
-          {[
-            "Primera lección",
-            "Cinco lecciones esta semana",
-            "14 lecciones completadas",
-          ].map((s, i) => (
-            <h3 className="line" key={s}>
-              {[xp > 0, weekly >= 5, xp >= 700][i] ? (
-                <Medal color="#ed9c15" />
-              ) : (
-                <LockKeyhole />
-              )}
-              {s}
-            </h3>
-          ))}
-        </section>
-        {side}
-      </div>
+      <Profile d={d} api={api} jump={jump} only={page === "Recompensas"} />
     );
   if (page === "Academias")
     content = (
@@ -827,7 +824,7 @@ export default function Page() {
       <aside className={menu === "nav" ? "open" : ""}>
         {logo}
         <nav>
-          {[0, 7, 1, 8, 2, 3, 4, 5, 6].map((i) => {
+          {[0, 7, 1, 8, 2, 3, 4, 9, 5, 6].map((i) => {
             const s = nav[i];
             const Icon = icons[i];
             return i === 6 && !admin ? null : (
@@ -897,13 +894,13 @@ export default function Page() {
             )}
           </div>
           <div className="tools">
-            <button onClick={() => jump("Logros")}>
+            <button onClick={() => jump("Mi perfil")}>
               <Flame color="#ff762b" fill="#ff8935" />
               {streak}
             </button>
-            <button onClick={() => jump("Logros")}>
+            <button onClick={() => jump("Mi perfil")}>
               <Zap color="#f6a911" fill="#ffcb34" />
-              {xp} XP
+              {d.game ? xp + " XP" : "Demo"}
             </button>
             <button aria-label="Notificaciones" onClick={() => toggle("bell")}>
               <Bell size={22} />
@@ -917,7 +914,10 @@ export default function Page() {
         {["account", "bell"].includes(menu) && (
           <section className="popup panel">
             {menu === "account" ? (
-              account
+              <>
+                <button onClick={() => jump("Mi perfil")}>Mi perfil</button>
+                {account}
+              </>
             ) : (
               <>
                 <h3>Notificaciones</h3>
@@ -937,6 +937,18 @@ export default function Page() {
           </small>
         )}
         {notice}
+        {party && (
+          <div role="dialog" aria-label="Nuevo nivel" className="party">
+            <div className="panel win">
+              <img width="145" src="/personaje.webp" alt="" />
+              <h2>¡Llegaste a {party}!</h2>
+              <p>Has alcanzado un nuevo nivel con {xp} XP.</p>
+              <button className="primary" onClick={() => show("")}>
+                Continuar
+              </button>
+            </div>
+          </div>
+        )}
         {content}
       </main>
     </>

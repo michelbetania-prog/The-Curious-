@@ -1141,3 +1141,146 @@ nav svg {
     margin: 0 -8px;
   }
 }
+.xpview {
+  overflow-wrap: anywhere;
+}
+.xpview details {
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+}
+.xpview details details {
+  padding-left: 14px;
+}
+.xpview summary {
+  font-weight: 850;
+  cursor: pointer;
+  color: #5430b7;
+}
+.rank {
+  margin: 18px 0;
+}
+.rank .track {
+  height: 10px;
+}
+.rank .track div {
+  background: linear-gradient(90deg, #6842da, #a276fa);
+}
+.rank p {
+  font-size: 14px;
+  margin: 9px 0;
+}
+.rank strong,
+.record strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.emblem {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  color: white;
+  border-radius: 14px;
+  box-shadow: inset 0 -3px #0001;
+}
+.rank .emblem {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  color: white;
+}
+.emblem svg {
+  width: 21px;
+}
+.record {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.record strong {
+  color: #5935be;
+  flex-shrink: 0;
+}
+.badges {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+.badges article,
+.benefit {
+  padding: 16px;
+  background: #f2edff;
+  border-radius: 18px;
+}
+.badges h3 {
+  margin-top: 10px;
+}
+.badges p,
+.badges strong {
+  font-size: 14px;
+}
+.badges .muted {
+  background: #f6f6fa;
+  color: #615d72;
+}
+.muted .emblem {
+  filter: grayscale(1);
+}
+.benefit p {
+  white-space: pre-wrap;
+}
+.party {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 15;
+  background: #1c103788;
+  padding: 18px;
+}
+.party .panel {
+  padding: 36px;
+  text-align: center;
+  background: linear-gradient(155deg, #fff8de, white, #eee7ff);
+}
+.party button {
+  margin: auto;
+}
+.party img {
+  animation: jumpLevel 0.75s ease-out;
+}
+@keyframes jumpLevel {
+  0% {
+    transform: translateY(40px) scale(0.7);
+  }
+  55% {
+    transform: translateY(-12px) rotate(-6deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@media (max-width: 600px) {
+  .xpview .panel,
+  .xpview.panel {
+    padding: 17px;
+  }
+  .record {
+    flex-wrap: wrap;
+  }
+  .badges {
+    grid-template-columns: 1fr 1fr;
+  }
+  .badges article {
+    padding: 12px;
+  }
+  .badges h3 {
+    font-size: 16px;
+  }
+}

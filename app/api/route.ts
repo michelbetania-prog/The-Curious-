@@ -1,3 +1,4 @@
+import { experience } from "./experience";
 import { academy } from "./academy";
 import { mkdir, writeFile, readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -172,7 +173,7 @@ export async function POST(r: NextRequest) {
       demo = uid.startsWith("demo-");
     if (raw.length > 60000 && action !== "send27" && action !== "logo27")
       return fail("Datos demasiado largos");
-    if (["issue27", "edit27", "grade27"].includes(action) && !admin)
+    if (["manageXP", "issue27", "edit27", "grade27"].includes(action) && !admin)
       return fail("Acceso restringido", 403);
     let school;
     try {
@@ -304,7 +305,23 @@ export async function POST(r: NextRequest) {
           }
         : { ...x, correct: undefined };
     });
+    if (demo && action === "getBenefit")
+      return fail("Necesitas una cuenta", 403);
+    let game;
+    if (!demo) {
+      try {
+        game = experience(db, uid, admin, p, day(), school, !!correct);
+      } catch (e) {
+        if (action === "manageXP" || action === "getBenefit")
+          return fail(
+            "Revisa el nivel, los importes y los permisos.",
+            action === "getBenefit" ? 403 : 400,
+          );
+        throw e;
+      }
+    }
     const res = NextResponse.json({
+      game,
       ...school,
       name: u.name,
       demo,

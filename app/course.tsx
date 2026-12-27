@@ -350,7 +350,7 @@ export function Course({ d, api, jump, page, busy, direct }: any) {
                   message(
                     n > i
                       ? "Actualizaste tu proyecto."
-                      : "Sumaste 50 puntos de experiencia por completar la práctica. Tu trabajo está en Mi proyecto 2027.",
+                      : "Guardaste esta práctica en Mi proyecto 2027.",
                   );
                   celebrate(true);
                   scrollTo(0, 0);
@@ -394,7 +394,16 @@ export function Course({ d, api, jump, page, busy, direct }: any) {
             <small>CURSO OFICIAL · 30 DÍAS</small>
             <h1>{c.title}</h1>
             <strong>
-              {n} de 30 días · {n * 50} XP
+              {n} de 30 días
+              {d.game &&
+                " · " +
+                  d.game.rows
+                    .filter(
+                      (r: any) =>
+                        r.source === "2027" || r.source.startsWith("2027:"),
+                    )
+                    .reduce((a: number, r: any) => a + r.amount, 0) +
+                  " XP"}
             </strong>
             <div className="track">
               <div style={{ width: (n / 30) * 100 + "%" }} />
