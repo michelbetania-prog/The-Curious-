@@ -882,3 +882,142 @@ textarea {
   max-height: 130px;
   object-fit: contain;
 }
+nav button {
+  padding: 12px 11px;
+  gap: 11px;
+  line-height: 1.25;
+}
+nav svg {
+  flex-shrink: 0;
+}
+.catalog {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 370px), 1fr));
+  gap: 24px;
+}
+.catalog article {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.cover {
+  position: relative;
+  min-height: 215px;
+  padding: 30px 43% 30px 6%;
+  display: flex;
+  align-items: center;
+  background: linear-gradient(120deg, #f1eaff, #d7c5ff);
+}
+.cover h2 {
+  font-size: clamp(25px, 2.35vw, 36px);
+  margin-top: 14px;
+  line-height: 1.08;
+}
+.cover img {
+  position: absolute;
+  right: 0;
+  bottom: 4%;
+  height: 92%;
+  width: 43%;
+  object-fit: contain;
+}
+.catalog article:nth-child(even) .cover {
+  background: linear-gradient(115deg, #fff3d9, #ffd9b6);
+}
+.catalog article:nth-child(even) .cover small {
+  color: #984319;
+}
+.card-body {
+  padding: 22px 6% 26px;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.card-body p {
+  margin: 0 0 18px;
+  flex: 1;
+}
+.card-body .between {
+  margin-top: 20px;
+  gap: 8px;
+}
+.card-body .primary {
+  padding: 12px 17px;
+}
+.card-body .meta {
+  gap: 9px;
+  font-size: 14px;
+}
+.lesson figure {
+  background: #fff7e5;
+  border-radius: 17px;
+  margin: 10px 0 26px;
+  overflow: hidden;
+  text-align: center;
+}
+.lesson figure img {
+  display: block;
+  width: 100%;
+  max-width: 600px;
+  margin: auto;
+}
+.lesson figcaption {
+  padding: 13px 0;
+  font-size: 14px;
+  background: #faf7ff;
+}
+.lesson h3 {
+  margin-top: 28px;
+  color: #45279a;
+}
+.lesson .criteria {
+  border-left: 4px solid var(--p);
+  background: #f6f2ff;
+  padding: 17px;
+}
+.lesson .criteria p {
+  margin: 7px 0;
+}
+.lesson .workbook {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 20px 0;
+}
+.workbook label {
+  margin: 0;
+}
+.school .workbook textarea {
+  min-height: 94px;
+  resize: vertical;
+}
+.workbook label:last-child:nth-child(odd) {
+  grid-column: 1/-1;
+}
+@media (max-width: 600px) {
+  .lesson .workbook {
+    grid-template-columns: 1fr;
+  }
+  .card-body .primary {
+    padding: 11px;
+    font-size: 14px;
+  }
+  .card-body .meta {
+    font-size: 13px;
+  }
+  .cover {
+    min-height: 195px;
+  }
+  .catalog .between {
+    flex-wrap: wrap;
+  }
+  .mobile + div {
+    min-width: 0;
+  }
+  .mobile + div h2 {
+    font-size: 18px;
+  }
+  .lesson figure {
+    margin-inline: -9px;
+  }
+}

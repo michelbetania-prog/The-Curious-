@@ -32,6 +32,7 @@ import {
   Compass,
   Medal,
 } from "lucide-react";
+import { Catalog } from "./catalog";
 import { Course, Reviews } from "./course";
 import { program } from "./program";
 import { browserDemo } from "./demo";
@@ -41,11 +42,11 @@ const nav = [
   "Inicio",
   "Mi ruta",
   "Mi negocio",
-  "Biblioteca",
+  "Recursos y herramientas",
   "Logros",
   "Academias",
   "Administración",
-  "Curso 2027",
+  "Biblioteca de cursos",
   "Mi proyecto 2027",
 ];
 const icons = [
@@ -56,12 +57,13 @@ const icons = [
   Trophy,
   Compass,
   Settings,
-  Flag,
+  BookOpen,
   FileText,
 ];
 const date = (today: string, i: number) =>
   new Date(Date.parse(today) + 86400000 * i).toISOString().slice(0, 10);
 export default function Page() {
+  const [direct, begin] = state(false);
   const [d, set] = state<any>(),
     [page, go] = state("Inicio"),
     [menu, toggle] = state(""),
@@ -119,7 +121,9 @@ export default function Page() {
     navigator.serviceWorker?.register("/sw.js");
     let alive = true;
     const change = () => {
-      go(decodeURIComponent(location.hash.slice(1)) || "Inicio");
+      const dest = decodeURIComponent(location.hash.slice(1)) || "Inicio";
+      go(dest === "Biblioteca" ? "Recursos y herramientas" : dest);
+      if (dest !== "Curso 2027") begin(false);
       toggle("");
       err("");
     };
@@ -394,7 +398,10 @@ export default function Page() {
       </section>
       <section className="panel">
         <h3>Recursos para ti</h3>
-        <button className="line" onClick={() => jump("Biblioteca")}>
+        <button
+          className="line"
+          onClick={() => jump("Recursos y herramientas")}
+        >
           <span className="tile c1">
             <FileText />
           </span>
@@ -717,7 +724,25 @@ export default function Page() {
         </button>
       </section>
     );
-  if (page === "Biblioteca") content = <Library />;
+  if (page === "Biblioteca de cursos")
+    content = (
+      <Catalog
+        d={d}
+        launch={(id: number, open: boolean) => {
+          if (!id) {
+            begin(open);
+            jump("Curso 2027");
+            return;
+          }
+          course(id);
+          const lessons = d.lessons.filter((x: any) => x.cid === id);
+          const next = lessons.find((x: any) => !completed(x)) || lessons[0];
+          if (open && !next.locked) start(next);
+          else jump("Mi ruta");
+        }}
+      />
+    );
+  if (page === "Recursos y herramientas") content = <Library />;
   if (page === "Administración" && admin)
     content = (
       <>
@@ -727,7 +752,15 @@ export default function Page() {
     );
   if (["Curso 2027", "Mi proyecto 2027"].includes(page))
     content = (
-      <Course key={page} d={d} page={page} busy={busy} api={api} jump={jump} />
+      <Course
+        direct={direct}
+        key={page}
+        d={d}
+        page={page}
+        busy={busy}
+        api={api}
+        jump={jump}
+      />
     );
   if (page === "Logros")
     content = (
@@ -794,12 +827,18 @@ export default function Page() {
       <aside className={menu === "nav" ? "open" : ""}>
         {logo}
         <nav>
-          {nav.map((s, i) => {
+          {[0, 7, 1, 8, 2, 3, 4, 5, 6].map((i) => {
+            const s = nav[i];
             const Icon = icons[i];
             return i === 6 && !admin ? null : (
               <button
                 key={s}
-                className={page === s ? "selected" : ""}
+                className={
+                  page === s ||
+                  (page === "Curso 2027" && s === "Biblioteca de cursos")
+                    ? "selected"
+                    : ""
+                }
                 onClick={() => jump(s)}
               >
                 <Icon size={22} />

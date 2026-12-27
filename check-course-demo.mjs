@@ -14,15 +14,17 @@ try {
   await page.screenshot({ path: "/workspace/scratch/course-mobile.png" });
   await page.getByText("Empezar", { exact: true }).click();
   for (const box of await page.locator(".task input").all()) await box.check();
-  await page.fill("textarea", "Meta de prueba");
+  for (const box of await page.locator(".workbook textarea").all())
+    await box.fill("Meta de prueba");
   await page.getByText("Guardar y completar").click();
   await page.waitForSelector(".win");
   await page.reload();
   await page.getByText("1 de 30 días · 50 XP").waitFor();
   await page.goto(process.env.URL + "/#Mi%20proyecto%202027");
-  assert.equal(
-    await page.locator("textarea").first().inputValue(),
-    "Meta de prueba",
+  assert(
+    (await page.locator("textarea").first().inputValue()).includes(
+      "Meta de prueba",
+    ),
   );
   console.log("OK");
 } finally {

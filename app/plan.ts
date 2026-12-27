@@ -1,4 +1,4 @@
-import { tools27 } from "./program";
+import { guides, blanks } from "./guides";
 export async function pdf27(c: any, s: any, name: string, i = -1) {
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF();
@@ -85,17 +85,18 @@ export async function pdf27(c: any, s: any, name: string, i = -1) {
   } else {
     const l = c.lessons[i];
     text("Día " + (i + 1) + "   /   " + l.title, 17, true);
-    text(l.goal, 12, true);
-    text(l.body);
-    text("Caso ficticio: " + l.example);
-    text(l.tool + "   " + tools27[l.tool], 10, true);
-    l.tasks.split(";").forEach((step: string) => text("[  ]  " + step));
-    text(l.prompt, 12, true);
-    if (y > 242) {
-      doc.addPage();
-      header();
+    text(guides[i].deliverable + " · Hoja de trabajo", 13, true);
+    text("Proyecto: ___________________________       Fecha: _______________");
+    text(l.prompt);
+    text(guides[i].criteria);
+    const height = (277 - y) / blanks[i].length;
+    for (const label of blanks[i]) {
+      const top = y;
+      text(label, 11, true);
+      for (let j = top + 10; j < top + height - 2; j += 8)
+        doc.setDrawColor("#d8cff6").line(17, j, 191, j);
+      y = top + height;
     }
-    for (; y < 277; y += 10) doc.setDrawColor("#d8cff6").line(17, y, 191, y);
   }
   doc.save(
     i === -2

@@ -1,3 +1,4 @@
+import { Example, Evidence, Worksheet, answer } from "./guide-ui";
 import { useState } from "react";
 import {
   Check,
@@ -136,11 +137,11 @@ function LogoEditor({ s, api }: any) {
     </div>
   );
 }
-export function Course({ d, api, jump, page, busy }: any) {
+export function Course({ d, api, jump, page, busy, direct }: any) {
   const c = d.config || program,
     s = d.project,
     n = s.dates.length;
-  const [i, select] = useState(-1),
+  const [i, select] = useState(direct && page === course ? n % 30 : -1),
     [win, celebrate] = useState(false),
     [msg, message] = useState(""),
     [loading, load] = useState(false);
@@ -348,35 +349,10 @@ export function Course({ d, api, jump, page, busy }: any) {
               DÍA {i + 1} · {m.title}
             </small>
             <h2>{l.title}</h2>
-            <strong>Objetivo · {l.goal}</strong>
-            {l.video && <video src={l.video} controls />}
-            <p>{l.body}</p>
-            <blockquote>
-              <b>Ejemplo ficticio · Brisa</b>
-              <p>{l.example}</p>
-            </blockquote>
-            <h3>
-              Taller con{" "}
-              <a href={tools27[l.tool]} target="_blank" rel="noreferrer">
-                {l.tool} ↗
-              </a>
-            </h3>
-            <p>
-              Usa las funciones gratuitas. Evita recursos Pro, pruebas con
-              tarjeta, campañas pagadas y planes de tienda.
-            </p>
-            {i === 17 && (
-              <a
-                href="https://webaim.org/resources/contrastchecker/"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Comprobar contraste
-              </a>
-            )}
+            <Example i={i} l={l} />
             <button className="link" onClick={() => download(i)}>
               <Download size={17} />
-              Plantilla de trabajo PDF
+              Plantilla en blanco · PDF
             </button>
             {l.pdf && <a href={l.pdf}>Material adicional</a>}
             <form
@@ -385,7 +361,7 @@ export function Course({ d, api, jump, page, busy }: any) {
                 const f = new FormData(e.currentTarget);
                 const ok = await api("practice27", {
                   i,
-                  text: f.get("text"),
+                  text: answer(i, f),
                   checked: f.getAll("step").length,
                 });
                 if (ok) {
@@ -400,6 +376,8 @@ export function Course({ d, api, jump, page, busy }: any) {
               }}
             >
               {i === 18 && <LogoEditor s={s} api={api} />}
+              <h3>Qué debes hacer</h3>
+              <p>Marca cada paso cuando lo hayas realizado.</p>
               {l.tasks.split(";").map((a: string, j: number) => (
                 <label className="task" key={j}>
                   <input
@@ -411,15 +389,8 @@ export function Course({ d, api, jump, page, busy }: any) {
                   {j + 1}. {a}
                 </label>
               ))}
-              <label>
-                {l.prompt}
-                <textarea
-                  name="text"
-                  required
-                  maxLength={4000}
-                  defaultValue={s.notes[i]}
-                />
-              </label>
+              <Evidence i={i} l={l} m={m} d={d} />
+              <Worksheet i={i} note={s.notes[i]} />
               <button disabled={busy} className="primary">
                 {i < n ? "Actualizar práctica" : "Guardar y completar"}
               </button>
@@ -431,6 +402,9 @@ export function Course({ d, api, jump, page, busy }: any) {
   return (
     <div className="grid school">
       <div>
+        <button className="link" onClick={() => jump("Biblioteca de cursos")}>
+          ← Biblioteca de cursos
+        </button>
         <section className="hero">
           <img src="/personaje.webp" alt="" />
           <div className="copy">

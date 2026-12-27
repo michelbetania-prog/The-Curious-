@@ -63,7 +63,14 @@ try {
   page.setDefaultTimeout(10000);
   await page.goto(url);
   const click = (t) => page.getByText(t, { exact: true }).first().click();
-  await click("Curso 2027");
+  await click("Biblioteca de cursos");
+  await page.waitForSelector(".catalog");
+  await page
+    .locator(".catalog img")
+    .first()
+    .evaluate((img) => img.decode());
+  await page.screenshot({ path: dir + "/catalog.png" });
+  await click("Ver ruta");
   await page.waitForSelector(".school");
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: dir + "/curso.png" });
@@ -83,9 +90,10 @@ try {
         .toString() === "%PDF",
     );
   }
-  await download("Plantilla de trabajo PDF", "ficha.pdf");
+  await download("Plantilla en blanco · PDF", "ficha.pdf");
   for (const box of await page.locator(".task input").all()) await box.check();
-  await page.fill("textarea", "Meta de prueba para 2027");
+  for (const box of await page.locator(".workbook textarea").all())
+    await box.fill("Meta de prueba para 2027");
   await click("Guardar y completar");
   await page.waitForSelector(".win");
   const file = readFileSync(dir + "/ficha.pdf").toString("base64");
@@ -105,7 +113,7 @@ try {
   }
   let s = (await post(student)).project;
   assert.equal(s.dates.length, 30);
-  assert.equal(s.notes[0], "Meta de prueba para 2027");
+  assert(s.notes[0].includes("Meta de prueba para 2027"));
   assert.equal((await post(other)).project.dates.length, 0);
   for (const ctx of [admin, student, other])
     assert.equal(

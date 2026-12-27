@@ -50,3 +50,10 @@ En el servidor Node, la primera consulta crea curriculum, projects y proofs. Res
 Cada entrega conserva sus criterios. El administrador revisa las respuestas, asigna puntos por criterio y escribe una devolución. Una solicitud de corrección permite reenviar conservando el historial. Una entrega pendiente no bloquea el siguiente módulo. Solo cuentan las últimas versiones. La emisión manual requiere 30 días completados, seis aprobaciones y 70/100. El código del PDF corresponde al registro interno, sin firma digital. La demo local de Vercel usa el temario incluido en el despliegue y no intercambia datos con el servidor ni acepta entregas.
 
 Para las pruebas ejecuta npm run build sin VERCEL y luego node test-course.mjs. El script inicia una instancia temporal aislada en 127.0.0.1:3417 con credenciales aleatorias y tres usuarios de prueba. Revisa navegación, archivo privado, permisos, corrección, umbral, certificado y PDF. No utiliza la base real.
+
+## Biblioteca y talleres guiados
+Entra en /#Biblioteca%20de%20cursos para abrir un curso o retomar el siguiente día pendiente. El enlace anterior /#Biblioteca conserva el acceso a Recursos y herramientas. El catálogo combina el programa oficial con los cursos del administrador que tengan lecciones publicadas. Los campos de las prácticas se guardan con etiquetas en el mismo proyecto. Las respuestas anteriores en formato libre se pueden editar sin convertirlas.
+
+El caso ficticio Brisa Meriendas se mantiene en app/guides.ts. La lista blanks define los campos de cada taller y de su ficha vacía, en el mismo orden que los resultados del caso. Si actualizas un ejemplo, ejecuta node visuals.mjs y guarda las imágenes de public/brisa. Los contenidos personalizados guardados en curriculum prevalecen sobre el temario inicial. Revisa los ejemplos si personalizas el objetivo de una actividad.
+
+Para comprobar los 30 talleres en una instancia de prueba con Node 24, Chromium y pdftotext, ejecuta node verify-guides.mjs. URL selecciona el servidor (por defecto http://localhost:3000) y OUTPUT el directorio para las fichas. La prueba usa una sesión de demostración nueva.
