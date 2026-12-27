@@ -1,0 +1,38 @@
+# The Curious · plan del MVP
+1. Next App Router, cliente React con navegación por fragmentos, componentes de ruta, actividad, formulario y panel lateral. API del mismo origen sobre Node 24. SQLite en volumen privado de una sola instancia. Autenticación local con scrypt y sesión opaca. Google opcional mediante Supabase Auth.
+2. Usuarios con diagnóstico y negocio, sesiones con vencimiento, academias con lecciones ordenadas por módulo y posición, finalizaciones únicas por usuario y lección. Riesgos principales: pérdida del volumen, acceso entre cuentas, duplicación de XP y publicación accidental. Consultas parametrizadas, autorización en servidor, transacciones y borradores.
+3. Inicio de demostración → presentación → registro → diagnóstico → inicio → ruta → evaluación → práctica → negocio. Biblioteca y logros accesibles durante el recorrido. Administración separada por rol.
+4. Validar móvil y escritorio, bloqueo, persistencia y publicación. Para escalar, migrar a Postgres con RLS por propietario, objetos privados y URLs firmadas. Para cobros dominicanos, evaluar AZUL con el comercio. Registrar órdenes individuales o recurrentes, validar firma, importe, moneda y referencia con el proveedor y deduplicar eventos antes de conceder derechos. En esta versión todo Plus permanece cerrado.
+
+## Ejecutar
+Usa Node 24 y npm. En la carpeta del proyecto ejecuta:
+
+```sh
+npm ci
+npm run dev
+```
+
+Abre http://localhost:3000 para la demo de Sofía o http://localhost:3000/#Presentación para la portada. La primera solicitud inicializa la base y carga app/content.ts una sola vez. La demo es persistente en el navegador mediante una sesión de 30 días. Regístrate para una cuenta separada. Las lecciones se desbloquean al completar la anterior, sin esperas obligatorias. Se acreditan 50 XP una sola vez y los minutos estimados, con fecha dominicana y semana desde el lunes.
+
+## Administración y configuración
+Registra una cuenta propia. Ejecuta `node --env-file-if-exists=.env.local accounts.mjs` en el servidor. Verifica el identificador de tu cuenta y copia su UUID a ADMIN_ID en .env.local. Reinicia el servidor e inicia sesión. Nunca asignes el rol basándote únicamente en el correo, que en el modo local no se verifica. El menú Administración permite crear academias, editar lecciones y su orden, agruparlas por nombre de módulo, elegir la respuesta correcta y el destino de la práctica, adjuntar MP4 y PDF privados y publicar. Los cambios se aplican al recargar. Un elemento Plus bloquea el avance posterior en su academia.
+
+Variables opcionales:
+
+```ini
+DB_PATH=curious.db
+MEDIA_DIR=media
+ADMIN_ID=
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+```
+
+Para Google habilita el proveedor en Supabase Auth, configura sus credenciales OAuth en Supabase y autoriza el origen de la aplicación como retorno. Define ambas variables públicas antes de compilar. El servidor consulta Supabase para verificar el token. Google y el correo local son cuentas distintas. No uses claves de servicio en el cliente.
+
+## Pruebas y despliegue
+Con el servidor iniciado, ejecuta `npm test`. Usa Chromium instalado en /usr/bin/chromium o indica CHROMIUM. URL permite cambiar el origen. Usa una base de prueba, se crea un estudiante. La prueba revisa móvil y escritorio, racha, registro, diagnóstico, ejercicio, persistencia y permisos. Las capturas quedan en /tmp. Ejecuta `npm run build` y `npm start` para producción.
+
+Sirve una sola instancia Node detrás de HTTPS con un volumen persistente privado para DB_PATH y MEDIA_DIR. Crea previamente el directorio padre de la base, conserva permisos restringidos y respalda SQLite y archivos juntos. Configura límites de solicitudes en el proxy, 32 MB para archivos y 60 KB para JSON. Evita instancias efímeras. En Chrome usa Instalar aplicación, en Safari usa Añadir a pantalla de inicio. Se requiere conexión para lecciones, el service worker solo ofrece aviso sin conexión.
+
+## Límites del piloto
+El objetivo es probar con usuarios de confianza. Antes de abrir registros al público añade verificación de correo, recuperación, límites de intentos, limpieza de sesiones y archivos huérfanos, revisión de adjuntos, auditoría y política de privacidad. El vídeo de ejemplo de AhaMotion en public es público. Para material privado usa la carga del panel. Las URL externas dependen del proveedor. Revisa pedagógicamente las muestras y los tiempos antes del lanzamiento. No se incluyen cobros, certificados, estadísticas de retención ni notificaciones programadas. SQLite no aporta RLS. El aislamiento actual se implementa en app/api/route.ts.
