@@ -100,7 +100,7 @@ try {
   for (let i = 1; i < 30; i++) {
     await post(student, "practice27", {
       i,
-      checked: 3,
+      checked: i === 1 ? 5 : 3,
       text: "Resultado de la actividad " + (i + 1),
     });
     if (i % 5 === 4)

@@ -39,7 +39,7 @@ export function browserDemo(
     try {
       practice(progress.project, p, day());
     } catch {
-      return { error: "Completa los tres pasos y escribe tu resultado." };
+      return { error: "Completa todos los pasos y escribe tu resultado." };
     }
     action = "";
   }

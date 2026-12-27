@@ -1,3 +1,4 @@
+import { Marking } from "./marking";
 import { Example, Evidence, Worksheet, answer } from "./guide-ui";
 import { useState } from "react";
 import {
@@ -53,25 +54,6 @@ function evidence(h: any) {
 }
 function limits(m: any) {
   return m.max === 20 ? [7, 7, 6] : [5, 5, 5];
-}
-function rubric(m: any) {
-  return (
-    <>
-      <p>
-        Documenta los tres criterios. Puedes adjuntar un informe que reúna
-        varias capturas. Oculta datos de terceros.
-      </p>
-      {m.criteria.map((v: string, j: number) => (
-        <div key={j}>
-          {v} · {limits(m)[j]} pts
-        </div>
-      ))}
-      <p>
-        Sin evidencia recibe 0. Un resultado parcial recibe hasta la mitad. Un
-        resultado aplicado y verificable recibe hasta el máximo.
-      </p>
-    </>
-  );
 }
 function LogoEditor({ s, api }: any) {
   const [status, set] = useState("");
@@ -160,9 +142,9 @@ export function Course({ d, api, jump, page, busy, direct }: any) {
     return (
       <details className="panel" key={k} open={h?.status === "Corregir"}>
         <summary>
-          🚩 {mod.mission} · {mod.max} pts · {h?.status || "Sin entregar"}
+          🚩 {mod.mission} · {mod.max} puntos · {h?.status || "Sin entregar"}
         </summary>
-        {rubric(mod)}
+        <Marking m={mod} k={k} />
         {s.history.filter((a: any) => a.i === k).map(evidence)}
         {d.demo ? (
           <p>
@@ -295,7 +277,7 @@ export function Course({ d, api, jump, page, busy, direct }: any) {
                     await api("practice27", {
                       i: j,
                       text: new FormData(e.currentTarget).get("text"),
-                      checked: 3,
+                      checked: item.tasks.split(";").length,
                     })
                   )
                     message("Cambio guardado · día " + (j + 1));
@@ -349,7 +331,7 @@ export function Course({ d, api, jump, page, busy, direct }: any) {
               DÍA {i + 1} · {m.title}
             </small>
             <h2>{l.title}</h2>
-            <Example i={i} l={l} />
+            <Example i={i} l={l} m={m} />
             <button className="link" onClick={() => download(i)}>
               <Download size={17} />
               Plantilla en blanco · PDF
@@ -368,15 +350,16 @@ export function Course({ d, api, jump, page, busy, direct }: any) {
                   message(
                     n > i
                       ? "Actualizaste tu proyecto."
-                      : " +50 XP · Resultado añadido a Mi proyecto 2027",
+                      : "Sumaste 50 puntos de experiencia por completar la práctica. Tu trabajo está en Mi proyecto 2027.",
                   );
                   celebrate(true);
                   scrollTo(0, 0);
                 }
               }}
             >
+              <h3>Ahora te toca</h3>
+              <h4>Qué debes hacer</h4>
               {i === 18 && <LogoEditor s={s} api={api} />}
-              <h3>Qué debes hacer</h3>
               <p>Marca cada paso cuando lo hayas realizado.</p>
               {l.tasks.split(";").map((a: string, j: number) => (
                 <label className="task" key={j}>
@@ -490,7 +473,7 @@ export function Reviews({ d, api, busy }: any) {
     body: "Clase",
     example: "Ejemplo",
     tool: "Herramienta",
-    tasks: "Tres pasos separados por punto y coma",
+    tasks: "Pasos separados por punto y coma",
     prompt: "Práctica",
     video: "Vídeo o animación MP4",
     pdf: "Material PDF",
@@ -611,6 +594,7 @@ export function Reviews({ d, api, busy }: any) {
               <section key={h.id}>
                 <h3>{h.rubric.mission}</h3>
                 {evidence(h)}
+                <Marking m={h.rubric} k={h.i} />
                 {h.status === "Pendiente" && (
                   <form
                     onSubmit={(e) => {

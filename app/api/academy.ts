@@ -53,9 +53,12 @@ export function academy(
           throw Error("Usa HTTPS o sube un archivo");
         if (
           k === "tasks" &&
-          v.split(";").filter((t: string) => t.trim()).length !== 3
+          (v.split(";").length !== (p.i === 1 ? 5 : 3) ||
+            v.split(";").some((t: string) => !t.trim()))
         )
-          throw Error("Escribe tres pasos separados por punto y coma");
+          throw Error(
+            "Conserva los pasos del taller y sepáralos con punto y coma",
+          );
         if (k === "tool" && !Object.hasOwn(tools27, v))
           throw Error("Herramienta desconocida");
         item[k] = v.trim();
@@ -78,7 +81,8 @@ export function academy(
       )
         throw Error("Logo incorrecto");
       s.logo = p.logo;
-    } else if (action === "practice27") practice(s, p, today);
+    } else if (action === "practice27")
+      practice(s, p, today, config.lessons[p.i]?.tasks.split(";").length);
     else {
       if (demo || s.cert)
         throw Error("Necesitas una cuenta activa sin certificar.");

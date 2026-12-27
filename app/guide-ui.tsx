@@ -1,6 +1,9 @@
+import { teaching, reasons } from "./teaching";
+import { Marking } from "./marking";
+import { Ideas, Scale, comparison, BrisaTable } from "./ideas";
 import { blanks, guides, startHere } from "./guides";
 import { tools27 } from "./program";
-export function Example({ i, l }: any) {
+export function Example({ i, l, m }: any) {
   const g = guides[i];
   return (
     <>
@@ -8,15 +11,28 @@ export function Example({ i, l }: any) {
       <strong>{l.goal}.</strong>
       {l.video && <video src={l.video} controls />}
       <p>{l.body}</p>
+      <h3>Cómo hacerlo</h3>
+      <p>{teaching[i].method}</p>
+      {i === 1 && <Scale />}
+      <p>
+        <strong>Tu resultado de hoy · </strong>
+        {g.deliverable}. {g.criteria}
+      </p>
+      <details className="criteria">
+        <summary>Cómo se evalúa esta misión · {m.max} puntos</summary>
+        <Marking m={m} k={Math.floor(i / 5)} />
+      </details>
       <h3>Ejemplo práctico</h3>
       <p>
         <b>Brisa Meriendas · Caso ficticio.</b>{" "}
-        {i === 0
-          ? "Ana y Luis quieren vender cajas de merienda al personal de una clínica de Gazcue. Empezarán con pocos pedidos para comprobar si ahorran tiempo a sus clientes. "
-          : ""}
-        {l.example}
+        {i === 1
+          ? "Brisa quiere emprender un negocio de meriendas, pero tiene dos opciones."
+          : i === 0
+            ? "Ana y Luis quieren vender cajas de merienda al personal de una clínica en Gazcue. Llamaremos Brisa a su proyecto."
+            : "Ana y Luis preparan cajas de merienda para el personal de una clínica en Gazcue."}
       </p>
-      <figure>
+      {i === 1 && <BrisaTable />}
+      <figure className={i === 1 ? "expanded-example" : ""}>
         <a href={"/brisa/" + (i + 1) + ".png"} target="_blank" rel="noreferrer">
           <img
             src={"/brisa/" + (i + 1) + ".png"}
@@ -36,6 +52,22 @@ export function Example({ i, l }: any) {
           </a>
         </figcaption>
       </figure>
+      <h3>
+        {i === 1
+          ? "¿Por qué Brisa elige las cajas por encargo?"
+          : "Cómo interpretar el ejemplo"}
+      </h3>
+      {i === 1 && (
+        <details>
+          <summary>¿De dónde salió cada nota?</summary>
+          <p>{reasons}</p>
+        </details>
+      )}
+      <p>{l.example}</p>
+      <div className="reflect">
+        <b>Piensa en tu negocio</b>
+        <p>{teaching[i].question}</p>
+      </div>
       <h3>Herramientas recomendadas</h3>
       <a href={tools27[l.tool]} target="_blank" rel="noreferrer">
         Abrir {l.tool} ↗
@@ -45,7 +77,7 @@ export function Example({ i, l }: any) {
         <p>
           En República Dominicana, consulta la disponibilidad en{" "}
           <a href="https://www.onapi.gov.do/" target="_blank" rel="noreferrer">
-            ONAPI ↗
+            Oficina Nacional de la Propiedad Industrial ↗
           </a>
           .
         </p>
@@ -95,22 +127,6 @@ export function Evidence({ i, l, m, d }: any) {
       <p>
         <strong>{g.deliverable}.</strong> {l.prompt}
       </p>
-      <div className="criteria">
-        <b>Cómo se evaluará</b>
-        <p>{g.criteria}</p>
-        <details>
-          <summary>
-            Misión · {m.mission} ({m.max} puntos)
-          </summary>
-          <ul>
-            {m.criteria.map((a: string, j: number) => (
-              <li key={a}>
-                {a} · {m.max === 20 ? [7, 7, 6][j] : 5} pts
-              </li>
-            ))}
-          </ul>
-        </details>
-      </div>
       <p>
         Guarda el resultado aquí. Al terminar el día{" "}
         {Math.ceil((i + 1) / 5) * 5}, reúne los archivos en un PDF o comparte un
@@ -123,6 +139,7 @@ export function Evidence({ i, l, m, d }: any) {
   );
 }
 export function Worksheet({ i, note }: { i: number; note?: string }) {
+  if (i === 1) return <Ideas note={note} />;
   const labels = blanks[i];
   const lines = note?.split("\n");
   if (
@@ -157,6 +174,7 @@ export function Worksheet({ i, note }: { i: number; note?: string }) {
 }
 export function answer(i: number, f: FormData) {
   if (f.has("text")) return f.get("text");
+  if (i === 1) return comparison(f);
   const values = f.getAll("part").map((v) =>
     String(v)
       .trim()

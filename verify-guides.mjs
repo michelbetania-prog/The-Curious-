@@ -32,9 +32,37 @@ try {
       ),
       "ancho " + i,
     );
-    assert.equal(await page.locator(".task").count(), 3);
+    assert.equal(await page.locator(".task").count(), i === 1 ? 5 : 3);
     const fields = await page.locator(".workbook textarea").all();
-    assert.equal(fields.length, blanks[i].length);
+    if (i === 1) {
+      await click("+ Comparar una tercera idea");
+      for (const [index, idea] of [
+        "Reparaciones",
+        "Taller propio",
+        "Visitas a domicilio",
+      ].entries()) {
+        await page.locator("[name=idea]").nth(index).fill(idea);
+        for (const [k, rating] of [
+          [4, 5, 4],
+          [4, 3, 1],
+          [2, 3, 4],
+        ][index].entries())
+          await page
+            .locator("[name=rating" + index + "]")
+            .nth(k)
+            .selectOption(String(rating));
+      }
+      assert.deepEqual(await page.locator(".ideas output").allTextContents(), [
+        "4 + 5 + 4 = 13/15",
+        "4 + 3 + 1 = 8/15",
+        "2 + 3 + 4 = 9/15",
+      ]);
+      await page.selectOption("[name=choice]", "0");
+      await page.fill(
+        "[name=why]",
+        "Tengo herramientas y varios clientes interesados.",
+      );
+    } else assert.equal(fields.length, blanks[i].length);
     const dl = page.waitForEvent("download");
     await click("Plantilla en blanco · PDF");
     const path = out + "/dia-" + String(i + 1).padStart(2, "0") + ".pdf";

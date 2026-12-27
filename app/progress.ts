@@ -1,7 +1,12 @@
 export function fresh(): any {
   return { dates: [], notes: {}, history: [] };
 }
-export function practice(s: any, p: any, date: string) {
+export function practice(
+  s: any,
+  p: any,
+  date: string,
+  steps = p.i === 1 ? 5 : 3,
+) {
   if (
     !Number.isInteger(p.i) ||
     p.i < 0 ||
@@ -10,9 +15,9 @@ export function practice(s: any, p: any, date: string) {
     typeof p.text !== "string" ||
     !p.text.trim() ||
     p.text.length > 4000 ||
-    p.checked !== 3
+    p.checked !== steps
   )
-    throw Error("Completa los tres pasos y escribe tu resultado.");
+    throw Error("Completa todos los pasos y escribe tu resultado.");
   s.notes[p.i] = p.text.trim();
   if (p.i === s.dates.length) s.dates.push(date);
 }

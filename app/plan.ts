@@ -89,13 +89,50 @@ export async function pdf27(c: any, s: any, name: string, i = -1) {
     text("Proyecto: ___________________________       Fecha: _______________");
     text(l.prompt);
     text(guides[i].criteria);
-    const height = (277 - y) / blanks[i].length;
-    for (const label of blanks[i]) {
-      const top = y;
-      text(label, 11, true);
-      for (let j = top + 10; j < top + height - 2; j += 8)
-        doc.setDrawColor("#d8cff6").line(17, j, 191, j);
-      y = top + height;
+    if (i === 1) {
+      text(
+        "Escala: 1 muy desfavorable, 2 desfavorable, 3 intermedio, 4 favorable, 5 muy favorable.",
+      );
+      text(
+        "Necesidad: ¿alguien tiene este problema? Acceso: ¿puedes hablar con esas personas? Facilidad: ¿tienes lo necesario para empezar?",
+      );
+      text(
+        "Suma las tres notas. El máximo es 5 + 5 + 5 = 15. La tercera idea es opcional.",
+      );
+      const widths = [50, 31, 35, 31, 27];
+      const top = y,
+        headers = [
+          "Idea de negocio",
+          "Necesidad",
+          "Acceso a clientes",
+          "Facilidad",
+          "Total / 15",
+        ];
+      let left = 17;
+      widths.forEach((width, j) => {
+        doc
+          .setFontSize(9)
+          .setTextColor("#45279a")
+          .text(headers[j], left + 2, top + 7);
+        for (let r = 0; r < 4; r++)
+          doc.setDrawColor("#b5a4eb").rect(left, top + r * 14, width, 14);
+        left += width;
+      });
+      y = top + 67;
+      text("Elección y motivos", 12, true);
+      text(
+        "¿Qué opción elegirás? Explica las notas con datos de tus clientes y los recursos disponibles.",
+      );
+      for (; y < 275; y += 9) doc.line(17, y, 191, y);
+    } else {
+      const height = (277 - y) / blanks[i].length;
+      for (const label of blanks[i]) {
+        const top = y;
+        text(label, 11, true);
+        for (let j = top + 10; j < top + height - 2; j += 8)
+          doc.setDrawColor("#d8cff6").line(17, j, 191, j);
+        y = top + height;
+      }
     }
   }
   doc.save(

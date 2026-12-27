@@ -1,3 +1,4 @@
+import { teaching, options, factors, levels, reasons } from "./app/teaching.ts";
 import { chromium } from "playwright-core";
 import { guides, blanks } from "./app/guides.ts";
 import { mkdirSync } from "node:fs";
@@ -21,7 +22,7 @@ const colors =
   '<div class="colors"><div>#381940</div><div>#FFF7E5</div><div>#FFBA43</div></div>';
 for (const [j, g] of guides.entries()) {
   const i = j + 1;
-  assert.equal(blanks[j].length, g.fields.length);
+  if (i !== 2) assert.equal(blanks[j].length, g.fields.length);
   const style = [1, 2, 7, 9, 10, 13, 14, 28].includes(i)
     ? "sheet"
     : [4, 5, 26].includes(i)
@@ -69,6 +70,110 @@ for (const [j, g] of guides.entries()) {
     body =
       "<p>Participación voluntaria y anónima para mejorar la merienda del turno de tarde.</p>" +
       body;
+  const intro = teaching[j];
+  function table(rows) {
+    return (
+      "<table>" +
+      rows
+        .map(
+          (r, j) =>
+            "<tr>" +
+            r
+              .map((cell) =>
+                j ? "<td>" + cell + "</td>" : "<th>" + cell + "</th>",
+              )
+              .join("") +
+            "</tr>",
+        )
+        .join("") +
+      "</table>"
+    );
+  }
+  if (i === 4)
+    body = ["Por hacer", "En curso", "Hecho"]
+      .map(
+        (a) =>
+          "<h3>" +
+          a +
+          "</h3>" +
+          g.fields
+            .filter(([k]) => k === a)
+            .map(([, v]) => "<section>" + v + "</section>")
+            .join(""),
+      )
+      .join("");
+  if (i === 2) {
+    body =
+      table([
+        ["Nota", ...factors.map((a) => a[0])],
+        ...levels.map((v, k) => [
+          k + 1 + " · " + v,
+          ...factors.map((a) => a[k + 2]),
+        ]),
+      ]) +
+      "<p>Asigna una nota por criterio y suma cada fila. El máximo es 5 + 5 + 5 = 15. La suma orienta tu decisión.</p>" +
+      table([
+        [
+          "Idea de negocio",
+          "Necesidad",
+          "Acceso a clientes",
+          "Facilidad",
+          "Total",
+        ],
+        ...options.map((row) => [
+          ...row,
+          row.slice(1).reduce((a, b) => a + b, 0) + "/15",
+        ]),
+      ]) +
+      "<p><b>Cajas: 4 + 5 + 4 = 13. Local: 4 + 3 + 1 = 8.</b>" +
+      reasons +
+      "</p>";
+  }
+  if (i === 13)
+    body =
+      table([
+        ["A · Concepto", "B · Cantidad", "C · Precio", "D · Importe"],
+        ["2 · Fruta y pan", "10 porciones", "70", "10 × 70 = 700"],
+        ["3 · Envases", "10 cajas", "15", "10 × 15 = 150"],
+        ["4 · Trabajo", "2 horas", "175", "2 × 175 = 350"],
+      ]) +
+      "<p>Importes en pesos dominicanos. En la hoja, =B2*C2 multiplica cantidad por precio. Suma D2 + D3 + D4 y divide entre 10 cajas vendibles. Gasto fijo mensual de cocina: 3000 pesos.</p>";
+  if (i === 14)
+    body =
+      table([
+        [
+          "A · Costo",
+          "B · Margen",
+          "C · Fijos",
+          "D · Precio",
+          "E · Aporte",
+          "F · Cajas",
+        ],
+        ["120", "40 %", "3000", "200", "80", "37,5"],
+      ]) +
+      body
+        .replace("A · Concepto", "Celda")
+        .replace("B · Resultado", "Cómo se obtiene en la fila 2")
+        .replace("120 /", "120 ÷")
+        .replace("3000 /", "3000 ÷") +
+      "<p>En D2 escribe =A2/(1-B2). En E2 escribe =D2-A2. En F2 escribe =C2/E2. Verás 37,5. Necesitas 38 cajas enteras. El 40 % es una meta que eligió Brisa para probar su precio.</p>";
+  if (i === 20)
+    body =
+      '<div style="display:flex;justify-content:center">' +
+      word +
+      '<div style="background:#381940;color:white">' +
+      word.replaceAll('stroke="#381940"', 'stroke="#fff7e5"') +
+      "</div></div>" +
+      colors +
+      g.fields
+        .map(([a, b]) => "<section><b>" + a + "</b>" + b + "</section>")
+        .join("");
+  if (i === 18)
+    body +=
+      '<p style="font:30px Georgia">Menú de Brisa</p><p style="font:24px Arial">Caja de merienda · 200 pesos</p>';
+  if (i === 24)
+    body +=
+      '<p style="grid-column:1/-1">Primera pareja: consejos. Segunda pareja: cómo trabajamos. Última pareja: cómo comprar.</p>';
   await page.setContent(`<meta charset="utf-8"><style>
  *{box-sizing:border-box}body{margin:0;font:22px/1.36 Arial;color:#381940}main{padding:32px;background:#fff7e5}
  header{display:flex;align-items:center;gap:12px;font-weight:bold;font-size:18px;letter-spacing:1px}header svg{width:43px}header span{margin-left:auto}
@@ -82,7 +187,12 @@ for (const [j, g] of guides.entries()) {
  .chat section{width:81%}.chat section:nth-child(even){background:#d5f7dc;margin-left:auto}.chat section:last-child{background:none;text-align:center;width:100%}
  .profile{background:white;padding:28px;border-radius:24px}.account>div:first-child{border:3px solid #ffba43;border-radius:50%;padding:12px;background:#fff7e5}.account strong{font-size:29px}aside{background:#6748df;color:white;text-align:center;border-radius:14px;padding:14px;margin:20px 0}footer{font-size:19px;color:#5e566a}
  .offer{text-align:center}.offer section:first-of-type{background:#ffba43;padding:22px;border-radius:24px;font-weight:bold;font-size:30px}
- </style><main><header>${sun}BRISA MERIENDAS <span>DÍA ${i} / 30</span></header><h1>${g.title}</h1><article class="${style}">${body}</article></main>`);
+ table{width:100%;border-collapse:collapse;font-size:19px;background:white}th,td{padding:11px 7px;border:1px solid #cfc2cd;text-align:left}th{background:#381940;color:white}td:last-child{font-weight:bold}header{font-size:17px}.note{background:#f7e4bc;border-radius:16px;padding:18px;margin-top:18px}article{overflow-wrap:break-word}table{overflow-wrap:normal;font-size:18px}th,td{padding:10px 6px}td:last-child{font-weight:normal}table:nth-of-type(2) td:last-child{white-space:nowrap;font-weight:bold}
+ </style><main><header>${sun}BRISA MERIENDAS · CASO FICTICIO <span>DÍA ${i} / 30</span></header><h1>${g.title}</h1><p>${intro.purpose}</p>${[2, 13, 14].includes(i) ? "" : "<p>" + intro.method + "</p>"}<article class="${style}">${body}</article><div class="note"><b>${i === 2 ? "¿Por qué Brisa elige las cajas por encargo?" : "Qué significa para Brisa"}</b>${intro.why}</div></main>`);
+  assert(
+    await page.evaluate(() => document.documentElement.scrollWidth <= 720),
+    "ancho " + i,
+  );
   await page.locator("main").screenshot({ path: "public/brisa/" + i + ".png" });
 }
 await browser.close();
