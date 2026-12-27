@@ -42,6 +42,11 @@ CREATE TABLE IF NOT EXISTS done(uid TEXT,lid INTEGER,date TEXT,PRIMARY KEY(uid,l
   }
 }
 export async function POST(r: NextRequest) {
+  if (process.env.VERCEL === "1")
+    return NextResponse.json(
+      { error: "Demo local. Cuentas no disponibles." },
+      { status: 503 },
+    );
   const fail = (error: string, status = 400) =>
     NextResponse.json({ error }, { status });
   if (r.headers.get("x-upload") === "asset") {
@@ -326,6 +331,7 @@ function session(r: NextRequest) {
   )?.uid;
 }
 export async function GET(r: NextRequest) {
+  if (process.env.VERCEL === "1") return new Response(null, { status: 503 });
   init();
   const uid = session(r),
     file = r.nextUrl.searchParams.get("file") || "";

@@ -753,3 +753,12 @@ textarea {
     bottom: 8px;
   }
 }
+.demo-mobile {
+  display: none;
+}
+@media (max-width: 600px) {
+  .demo-mobile {
+    display: block;
+    margin-bottom: 12px;
+  }
+}

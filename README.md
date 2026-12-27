@@ -36,3 +36,6 @@ Sirve una sola instancia Node detrás de HTTPS con un volumen persistente privad
 
 ## Límites del piloto
 El objetivo es probar con usuarios de confianza. Antes de abrir registros al público añade verificación de correo, recuperación, límites de intentos, limpieza de sesiones y archivos huérfanos, revisión de adjuntos, auditoría y política de privacidad. El vídeo de ejemplo de AhaMotion en public es público. Para material privado usa la carga del panel. Las URL externas dependen del proveedor. Revisa pedagógicamente las muestras y los tiempos antes del lanzamiento. No se incluyen cobros, certificados, estadísticas de retención ni notificaciones programadas. SQLite no aporta RLS. El aislamiento actual se implementa en app/api/route.ts.
+
+## Vercel
+Con VERCEL=1 durante la compilación se habilita una demo independiente. Solo usa las lecciones públicas de ejemplo. Las prácticas, el diagnóstico y el progreso se guardan en localStorage del navegador, sin sincronización entre dispositivos. Evita introducir datos sensibles en equipos compartidos. Las cuentas, Google, administración y archivos privados quedan deshabilitados en ese entorno. Para probar esta variante, ejecuta `VERCEL=1 npm run build`, luego `VERCEL=1 npm start -- -p 3131` y en otra terminal `node check-demo.mjs`. El modo completo requiere el servidor con almacenamiento persistente descrito arriba.

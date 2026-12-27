@@ -32,6 +32,7 @@ import {
   Compass,
   Medal,
 } from "lucide-react";
+import { browserDemo } from "./demo";
 import { fields, routeTitle } from "./content";
 import { Admin, Library, Form, questions } from "./parts";
 const nav = [
@@ -76,12 +77,26 @@ export default function Page() {
     wait(true);
     err("");
     try {
+      if (process.env.NEXT_PUBLIC_BROWSER_DEMO === "1" || d?.local) {
+        const data = browserDemo(action, payload);
+        if (data.error) {
+          err(data.error);
+          return;
+        }
+        set(data);
+        return data as any;
+      }
       const r = await fetch("/api", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action, ...payload }),
       });
       const v = await r.json();
+      if (!action && v.error && r.status >= 500) {
+        const local = browserDemo("", payload);
+        set(local);
+        return local as any;
+      }
       if (v.error) {
         err(v.error);
         return;
@@ -128,7 +143,21 @@ export default function Page() {
       window.removeEventListener("hashchange", change);
     };
   }, []);
-  if (!d) return <main>{error || "Cargando The Curious…"}</main>;
+  if (!d)
+    return (
+      <main>
+        {error ? (
+          <>
+            <p role="alert">{error}</p>
+            <button className="primary" onClick={() => location.reload()}>
+              Reintentar
+            </button>
+          </>
+        ) : (
+          "Cargando The Curious…"
+        )}
+      </main>
+    );
   const { name, demo, profile, business, done, today, courses, admin } = d;
   const ls: any[] = d.lessons.filter((x: any) => x.cid === cid);
   const completed = (x: any) => done.some((v: any) => v.lid === x.id);
@@ -180,7 +209,10 @@ export default function Page() {
   );
   const hero = (
     <section className="hero">
-      <img src="/personaje.webp" alt="Personaje de The Curious con lupa dorada" />
+      <img
+        src="/personaje.webp"
+        alt="Personaje de The Curious con lupa dorada"
+      />
       <div className="copy">
         <b className="tag">
           <Map size={16} /> RUTA RECOMENDADA
@@ -357,7 +389,9 @@ export default function Page() {
     </div>
   );
   const registration = page === "Registro";
-  const account = (
+  const account = d.local ? (
+    <button onClick={() => jump("Diagnóstico")}>Personalizar ruta</button>
+  ) : (
     <>
       {demo ? (
         <>
@@ -390,16 +424,21 @@ export default function Page() {
             {demo ? "Explorar demo" : "Inicio"} <ChevronRight />
           </button>
         </header>
-        {page === "Presentación" ? (
+        {page === "Presentación" || (d.local && page !== "Diagnóstico") ? (
           <section className="hero">
-            <img src="/personaje.webp" alt="Personaje de The Curious con lupa dorada" />
+            <img
+              src="/personaje.webp"
+              alt="Personaje de The Curious con lupa dorada"
+            />
             <div className="copy">
               <h1>Aprende. Aplica. Crece.</h1>
               <p>
                 Convierte tu idea en un negocio con lecciones de 5 a 10 minutos.
                 Empieza por conseguir tus primeros clientes en 14 días.
               </p>
-              {demo ? (
+              {d.local ? (
+                primary("Personalizar ruta", () => jump("Diagnóstico"))
+              ) : demo ? (
                 <>
                   {primary("Crear cuenta gratis", () => jump("Registro"))}
                   <button onClick={() => jump("Acceder")}>
@@ -730,7 +769,7 @@ export default function Page() {
           })}
         </nav>
         <div className="bottom">
-          {demo && (
+          {demo && !d.local && (
             <>
               <small>Modo demostración</small>
               <button className="primary" onClick={() => jump("Registro")}>
@@ -738,9 +777,11 @@ export default function Page() {
               </button>
             </>
           )}
-          <button onClick={() => jump(demo ? "Acceder" : "Diagnóstico")}>
+          <button
+            onClick={() => jump(demo && !d.local ? "Acceder" : "Diagnóstico")}
+          >
             <Settings size={20} />
-            {demo ? "Iniciar sesión" : "Preferencias"}
+            {demo && !d.local ? "Iniciar sesión" : "Preferencias"}
           </button>
         </div>
       </aside>
@@ -767,7 +808,13 @@ export default function Page() {
                 : page}
             </h2>
             {page === "Inicio" && (
-              <span>Un paso más hacia tu negocio ideal.</span>
+              <span>
+                {d.local
+                  ? d.saved
+                    ? "Demo · Avances guardados en este navegador"
+                    : "Demo temporal · Los cambios se perderán al cerrar"
+                  : "Un paso más hacia tu negocio ideal."}
+              </span>
             )}
           </div>
           <div className="tools">
@@ -802,6 +849,13 @@ export default function Page() {
               </>
             )}
           </section>
+        )}
+        {d.local && (
+          <small className="demo-mobile">
+            {d.saved
+              ? "Demo · Guardado en este navegador"
+              : "Demo temporal sin guardado"}
+          </small>
         )}
         {notice}
         {content}
